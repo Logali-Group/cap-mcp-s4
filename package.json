@@ -1,0 +1,84 @@
+{
+  "name": "mcp_cap2",
+  "version": "1.0.0",
+  "description": "CAP MCP project.",
+  "repository": "<Add your repository here>",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@cap-js/sqlite": "^2.0.2",
+    "@gavdi/cap-mcp": "^1.2.2",
+    "@sap-cloud-sdk/connectivity": "^4",
+    "@sap-cloud-sdk/http-client": "^4",
+    "@sap-cloud-sdk/resilience": "^4",
+    "@sap/cds": "^9.3.1",
+    "@sap/cds-dk": "^9.3.1",
+    "@sap/xssec": "^4",
+    "cors": "^2.8.5",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/cds-typer": "^0.37.0",
+    "@cap-js/cds-types": "^0.14.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  },
+  "scripts": {
+    "start": "cds serve",
+    "watch": "cds-tsx w",
+    "inspect": "npx @modelcontextprotocol/inspector"
+  },
+  "imports": {
+    "#cds-models/*": "./@cds-models/*/index.js"
+  },
+  "cds": {
+    "mcp": {
+      "name": "s4-purchase-order-mcp",
+      "version": "1.0.0",
+      "auth": "none",
+      "instruction": "Use this MCP server to query and retrieve purchase orders from SAP S/4 HANA backend system. IMPORTANT: When querying with dates, always use the format datetime'YYYY-MM-DD' (e.g., PurchaseOrderDate ge datetime'2024-10-01'). String values need single quotes. Use tools like searchPurchaseOrdersBySupplier for easier date-based queries.",
+      "wrap_entities_to_actions": true,
+      "wrap_entity_modes": ["query", "get", "create", "update", "delete"]
+    },
+    "db": {
+      "kind": "sqlite",
+      "credentials": {
+        "database": ":memory:"
+      }
+    },
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "database": ":memory:"
+        }
+      },
+      "auth": {
+        "kind": "mocked"
+      },
+      "API_PURCHASEORDER": {
+        "kind": "odata-v2",
+        "model": "srv/external/API_PURCHASEORDER",
+        "[development]": {
+          "credentials": {
+            "destination": "GDC_TECH",
+            "path": "/sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV"
+          }
+        },
+        "[production]": {
+          "credentials": {
+            "destination": "GDC_TECH",
+            "path": "/sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV"
+          }
+        }
+      },
+      "connectivity": {
+        "kind": "connectivity"
+      },
+      "destination": {
+        "kind": "destination"
+      }
+    }
+  }
+}

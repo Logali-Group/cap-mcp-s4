@@ -1,0 +1,35 @@
+# Node modules
+node_modules/
+npm-debug.log*
+
+# CAP generated files
+gen/
+@cds-models/
+*.db
+
+# MTA build
+mta_archives/
+.mta_*
+
+# Environment
+.env
+.env.local
+default-env.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+/tmp/
+
+# Cloud Foundry
+.cfignore

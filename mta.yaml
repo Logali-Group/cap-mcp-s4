@@ -1,0 +1,74 @@
+_schema-version: '3.1'
+ID: mcp_cap2
+version: 1.0.0
+description: "S/4 OData to MCP CAP Wrapper"
+parameters:
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+
+modules:
+  # --------------------- SERVER MODULE ------------------------
+  - name: mcp_cap-srv2
+  # ------------------------------------------------------------
+    type: nodejs
+    path: .
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 512M
+      disk-quota: 512M
+      readiness-health-check-type: http
+      readiness-health-check-http-endpoint: /alive
+    build-parameters:
+      builder: npm
+      ignore:
+        - node_modules/
+        - .env
+        - .git/
+        - mta_archives/
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: mcp_cap-auth
+      - name: mcp_cap-destination
+      - name: mcp_cap-connectivity
+
+resources:
+  # --------------------- XSUAA SERVICE ------------------------
+  - name: mcp_cap-auth
+  # ------------------------------------------------------------
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: mcp-cap-${space}
+        tenant-mode: dedicated
+        role-collections:
+          - name: 'MCPUser-${space}'
+            description: MCP User
+            role-template-references:
+              - $XSAPPNAME.MCPUser
+
+  # --------------------- DESTINATION SERVICE ------------------
+  - name: mcp_cap-destination
+  # ------------------------------------------------------------
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+
+  # --------------------- CONNECTIVITY SERVICE -----------------
+  - name: mcp_cap-connectivity
+  # ------------------------------------------------------------
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite

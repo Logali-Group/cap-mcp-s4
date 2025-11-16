@@ -1,0 +1,19 @@
+{
+  "xsappname": "mcp_cap",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.MCPUser",
+      "description": "MCP User"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "MCPUser",
+      "description": "MCP User Role",
+      "scope-references": [
+        "$XSAPPNAME.MCPUser"
+      ]
+    }
+  ]
+}
